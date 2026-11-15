@@ -40,8 +40,9 @@
   }
 #endif
 
-#define ENTER_BOOTLOADER_MAGIC 0xdeadbeef
-uint32_t enter_bootloader_mode;
+// enter_bootloader_mode lives at the fixed address set in stm32_flash.ld (0x2001FFFC),
+// shared with the bootstub; it is declared extern in gpio.h. Defining it here creates a
+// separate .bss copy with GCC >= 10 (-fno-common), which makes early() reset forever.
 
 // cppcheck-suppress unusedFunction ; used in headers not included in cppcheck
 void __initialize_hardware_early(void) {
