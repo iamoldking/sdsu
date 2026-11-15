@@ -293,7 +293,7 @@ void CAN1_RX0_IRQ_Handler(void) {
       case ACC_CTRL:
         // send this EXACTLY how ACC_CONTROL is sent
         for (int i=0; i<8; i++) {
-          dat[i] = GET_BYTE(&CAN3->sFIFOMailBox[0], i);
+          dat[i] = GET_BYTE(&CAN1->sFIFOMailBox[0], i);
         }
         if (dat[7] == toyota_checksum(address, dat, 8)){
           enable_acc = 1; // TODO: set this somewhere else.. 1D2? do we need this?
@@ -312,7 +312,7 @@ void CAN1_RX0_IRQ_Handler(void) {
       case AEB_CTRL:
         // send this EXACTLY how PRE_COLLISION2 is sent
         for (int i=0; i<8; i++) {
-          dat[i] = GET_BYTE(&CAN3->sFIFOMailBox[0], i);
+          dat[i] = GET_BYTE(&CAN1->sFIFOMailBox[0], i);
         }
         if (dat[7] == toyota_checksum(address, dat, 8)){
           // an emergency maneuver is being requested
@@ -399,23 +399,26 @@ void CAN3_RX0_IRQ_Handler(void) {
         for (int i=0; i<8; i++) {
           dat[i] = GET_BYTE(&CAN3->sFIFOMailBox[0], i);
         }
-        distance_button = (dat[2] >> 4U) & 1U;
+        bool acc_control_valid = (dat[7] == toyota_checksum(address, dat, 8));
+        if (acc_control_valid) {
+          distance_button = (dat[2] >> 4U) & 1U;
+        }
         if (op_ctrl_mode){
           to_fwd.RIR &= 0xFFFFFFFE; // do not fwd
           // op_ctrl_mode = 0; 
           // for now, just set this flag until the next reboot
         } else { 
-          if(dat[7] == toyota_checksum(address, dat, 8)) {
+          if (acc_control_valid) {
             // add permit_braking and recompute the checksum
             dat[2] &= 0x3F; // mask off the top 2 bits
             dat[2] |= (1 << 6U); // SET_ME_X01
             dat[3] |= (1 << 6U); // permit_braking
-            dat[7] = toyota_checksum(address, dat, 8); 
             if (enable_acc){ 
               // modify this before sending to the car only if requested
               dat[0] = (acc_cmd >> 8U);
               dat[1] = (acc_cmd & 0xFF);
             }
+            dat[7] = toyota_checksum(address, dat, 8);
             to_fwd.RDLR = dat[0] | (dat[1] << 8) | (dat[2] << 16) | (dat[3] << 24);
             to_fwd.RDHR = dat[4] | (dat[5] << 8) | (dat[6] << 16) | (dat[7] << 24);
             // reset the timer for seeing the DSU
