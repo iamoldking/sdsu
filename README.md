@@ -1,5 +1,11 @@
 # Welcome to panda
 
+> [!WARNING]
+> This is experimental software and hardware. You drive the car, follow the law, and carry all the risk. Read the [safety page](https://blog.top7ya.com/safety/) first.
+>
+> 這是實驗性的軟硬體。車是你在開，你要遵守法規，並承擔全部風險。使用前請先讀[安全須知](https://blog.top7ya.com/safety/)。
+
+
 [panda](http://github.com/commaai/panda) is the nicest universal car interface ever.
 
 <a href="https://comma.ai/shop/products/panda-obd-ii-dongle"><img src="https://github.com/commaai/panda/blob/master/panda.png">
